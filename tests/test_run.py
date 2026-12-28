@@ -253,7 +253,7 @@ def _column_added(path):
     [
         (_own_table, "не таблица этой программы"),
         (lambda path: run("чайник", "-o", path), "другой сбор: поиск «чайник»"),
-        (lambda path: Path(path).write_text("не Excel"), "не таблица этой программы"),
+        (lambda path: Path(path).write_text("не Excel", encoding="utf-8"), "не таблица этой программы"),
         (_column_added, "ваши столбцы: Моя заметка"),
     ],
 )
@@ -418,10 +418,10 @@ def test_a_run_without_cards_does_not_replace_the_one_with_them(api):
 
 
 def test_a_second_failure_keeps_the_first_file(api):
-    Path("ozon-неполный.xlsx").write_text("мой файл")
+    Path("ozon-неполный.xlsx").write_text("мой файл", encoding="utf-8")
     api.will_answer(listing(product(11111), reason="failed"))
     run("термокружка", "-o", "ozon.xlsx")
-    assert Path("ozon-неполный.xlsx").read_text() == "мой файл"
+    assert Path("ozon-неполный.xlsx").read_text(encoding="utf-8") == "мой файл"
     assert len(rows("ozon-неполный-2.xlsx")) == 1
 
 
