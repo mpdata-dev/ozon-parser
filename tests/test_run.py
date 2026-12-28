@@ -253,7 +253,10 @@ def _column_added(path):
     [
         (_own_table, "не таблица этой программы"),
         (lambda path: run("чайник", "-o", path), "другой сбор: поиск «чайник»"),
-        (lambda path: Path(path).write_text("не Excel", encoding="utf-8"), "не таблица этой программы"),
+        (
+            lambda path: Path(path).write_text("не Excel", encoding="utf-8"),
+            "не таблица этой программы",
+        ),
         (_column_added, "ваши столбцы: Моя заметка"),
     ],
 )
