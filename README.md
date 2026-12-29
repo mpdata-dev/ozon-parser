@@ -245,13 +245,6 @@ uvx ozon-parser@latest --version
 
 Что-то не собралось? Напишите нам [на GitHub](https://github.com/mpdata-dev/ozon-parser/issues) или на [support@mpdata.dev](mailto:support@mpdata.dev). Ключ не присылайте.
 
-<p><a href="https://github.com/mpdata-dev/ozon-wb-price-watch"><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/dalshe-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="docs/dalshe-phone-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/dalshe-dark.png">
-  <img src="docs/dalshe-light.png" width="100%" alt="Ещё один наш инструмент: цены в Telegram. Бот следит сам и напишет, когда товар подешевел или закончился">
-</picture></a></p>
-
 Лицензия [MIT](LICENSE). Чей код мы взяли, написано в [THIRD_PARTY.md](THIRD_PARTY.md).
 
 <sub>Ozon scraper: search results, categories, sellers and brands to Excel with photos, one command, no browser or proxies.</sub>
