@@ -251,11 +251,11 @@ def _column_added(path):
 @pytest.mark.parametrize(
     ("make", "text"),
     [
-        (_own_table, "не таблица этой программы"),
+        (_own_table, "не таблица этого парсера"),
         (lambda path: run("чайник", "-o", path), "другой сбор: поиск «чайник»"),
         (
             lambda path: Path(path).write_text("не Excel", encoding="utf-8"),
-            "не таблица этой программы",
+            "не таблица этого парсера",
         ),
         (_column_added, "ваши столбцы: Моя заметка"),
     ],
