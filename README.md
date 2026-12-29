@@ -14,7 +14,7 @@
 <p align="center">Одна команда собирает товары конкурентов с Ozon в таблицу, а завтра показывает, что у них изменилось.</p>
 
 <p align="center">
-<a href="#ustanovka"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-ustanovit-dark.png"><img src="docs/b-ustanovit-light.png" width="342" alt="Поставить за три шага"></picture></a>
+<a href="https://github.com/mpdata-dev/ozon-parser#ustanovka"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-ustanovit-dark.png"><img src="docs/b-ustanovit-light.png" width="342" alt="Поставить за три шага"></picture></a>
 <a href="examples/ozon-primer.xlsx"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-primer-dark.png"><img src="docs/b-primer-light.png" width="342" alt="Скачать пример таблицы"></picture></a>
 </p>
 
@@ -58,14 +58,14 @@ Ozon: поиск «термокружка»
   <img src="docs/izmeneniya-light.webp" width="100%" alt="Что изменилось с 27 на 28 декабря: термокружка с крышкой подешевела на 15%, с 2 139 до 1 819 ₽, красная подорожала на 10%, одна закончилась, одна снова в наличии, одна новая в списке">
 </picture></p>
 
-<sub>Учебный пример: товары и цены выдуманы. <a href="examples/ozon-primer.xlsx">Скачать этот файл</a></sub>
+<sub><a href="examples/ozon-primer.xlsx">Скачать пример таблицы</a></sub>
 
 <details>
 <summary>Чтобы не запускать руками, поставьте команду в расписание</summary>
 
 <br>
 
-В восемь утра компьютер должен быть включён и не спать, а файл закрыт. За месяц уйдёт около 420 кредитов.
+В восемь утра компьютер должен быть включён и не в спящем режиме, а в Windows нужно ещё войти в систему. Ноутбук поставьте на зарядку. Закройте `ozon.xlsx` в Excel. За месяц уйдёт около 420 кредитов.
 
 **Windows.** Откройте «Планировщик заданий», нажмите «Создать простую задачу», выберите «Ежедневно», 8:00, «Запустить программу» и заполните три поля:
 
@@ -97,7 +97,7 @@ Ozon: поиск «термокружка»
   <img src="docs/shagi-light.png" width="100%" alt="Первая таблица за три шага: поставьте uv, сохраните ключ, соберите таблицу">
 </picture></p>
 
-Для второго шага нужен ключ. Данные даёт наш сервис MPData. Бесплатно 1 000 кредитов в месяц, без карты. Этого хватает примерно на 70 таблиц по 100 товаров.
+Для второго шага нужен ключ MPData, это наш сервис: 1 000 кредитов в месяц бесплатно, без карты.
 
 ### Windows
 
@@ -107,7 +107,7 @@ Ozon: поиск «термокружка»
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=ozon-parser) и сохраните его насовсем:
+2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=ozon-parser) и сохраните его:
 
    ```powershell
    setx MPDATA_API_KEY "ваш ключ"
@@ -127,7 +127,7 @@ Ozon: поиск «термокружка»
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=ozon-parser) и сохраните его насовсем. На macOS:
+2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=ozon-parser) и сохраните его. На macOS:
 
    ```bash
    echo 'export MPDATA_API_KEY="ваш ключ"' >> ~/.zshrc
@@ -201,7 +201,7 @@ uvx ozon-parser "термокружка" --limit 30 --full -o polnaya.xlsx
 | Параметр | Что делает |
 |---|---|
 | `-o`, `--output` | Имя файла `.xlsx`. Без него составится из запроса |
-| `-n`, `--limit` | Сколько товаров собрать, обычно 100 |
+| `-n`, `--limit` | Сколько товаров собрать из поиска, категории, магазина или бренда, по умолчанию 100 |
 | `--full` | Добавить цену без карты, бренд и продавца |
 | `--peek` | Показать один товар на экране, файл не писать |
 | `-y`, `--yes` | Не спрашивать согласия на расход больше 100 кредитов |
@@ -212,7 +212,7 @@ uvx ozon-parser "термокружка" --limit 30 --full -o polnaya.xlsx
 
 ## <img src="docs/z-cen.png" width="30" align="absmiddle" alt=""> Сколько уходит кредитов
 
-До запуска программа скажет, сколько кредитов может уйти самое большее. Если больше 100, спросит согласия.
+До запуска парсер скажет, сколько кредитов может уйти. Если больше 100, спросит согласия.
 
 | Задача | Кредиты |
 |---|---:|
@@ -224,7 +224,7 @@ uvx ozon-parser "термокружка" --limit 30 --full -o polnaya.xlsx
 
 ## <img src="docs/z-osh.png" width="30" align="absmiddle" alt=""> Если не получилось
 
-Сначала обновите программу и повторите команду:
+Сначала обновите парсер и повторите команду:
 
 ```bash
 uvx ozon-parser@latest --version
@@ -245,6 +245,6 @@ uvx ozon-parser@latest --version
 
 Что-то не собралось? Напишите нам [на GitHub](https://github.com/mpdata-dev/ozon-parser/issues) или на [support@mpdata.dev](mailto:support@mpdata.dev). Ключ не присылайте.
 
-Лицензия [MIT](LICENSE). Чей код мы взяли, написано в [THIRD_PARTY.md](THIRD_PARTY.md).
+Лицензия [MIT](LICENSE), авторы использованного кода указаны в [THIRD_PARTY.md](THIRD_PARTY.md).
 
 <sub>Ozon scraper: search results, categories, sellers and brands to Excel with photos, one command, no browser or proxies.</sub>
