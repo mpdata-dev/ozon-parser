@@ -503,7 +503,7 @@ def test_the_key_is_kept_for_the_next_day(monkeypatch, system, shell, command):
 def test_help_has_no_english_words():
     text = CliRunner().invoke(app, ["--help"], prog_name="ozon-parser").output
     text = re.sub(r"https?://\S+|echo .*|setx .*|--?[a-zA-Z]+|\S+\.xlsx|ozon-parser", " ", text)
-    assert set(re.findall(r"[A-Za-z]\w+", text)) == {"Ozon", "Excel", "mpdata"}
+    assert set(re.findall(r"[A-Za-z]\w+", text)) == {"Ozon", "Excel", "MPData"}
     assert "ЧТО" in text and "ФАЙЛ" in text and "ЧИСЛО" in text
 
 

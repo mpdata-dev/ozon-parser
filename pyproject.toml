@@ -6,7 +6,7 @@ dynamic = ["readme"]
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
 requires-python = ">=3.12"
-authors = [{ name = "mpdata", email = "support@mpdata.dev" }]
+authors = [{ name = "MPData", email = "support@mpdata.dev" }]
 keywords = ["ozon", "ozon-parser", "ozon-scraper", "парсер-ozon", "парсер-озон", "excel", "marketplace", "price-parser"]
 classifiers = [
     "Environment :: Console",
