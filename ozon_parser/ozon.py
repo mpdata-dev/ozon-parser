@@ -58,7 +58,7 @@ class Ozon(Marketplace):
     rows_per_credit = 7
     most_rows = 9500
     price_in_list = False
-    card_credits = 3
+    card_credits = 2
     header_colors = HeaderColors("#0B0D0C", "#4AF28A", "#4AF28A")
     gone_note = "Товар мог сместиться дальше по списку, это не значит, что его сняли с продажи"
 
