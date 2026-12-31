@@ -212,6 +212,7 @@ def test_an_answer_that_was_paid_for_and_lost(api):
     result = run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
     assert result.exit_code == 1
     assert "не удалось прочитать, но списано 2 кредита" in result.output
+    assert "Потрачено: 3 кредита" in result.output
     assert len(api.asked) == 2, "the next cards could be paid for and lost too"
     assert len(rows("ozon-неполный.xlsx")) == 10
 
@@ -592,12 +593,16 @@ def test_photos_of_a_hundred_products_take_little_room(api, photo_host):
     assert os.path.getsize("ozon.xlsx") < 1_500_000
 
 
-@pytest.mark.parametrize("count, cost", [(1, ""), (150, ", до 112 кредитов")])
-def test_the_hint_about_more_names_only_a_large_cost(api, count, cost):
+@pytest.mark.parametrize(
+    "count, args, cost",
+    [(1, [], ""), (150, [], ", до 112 кредитов"), (30, ["--full"], ", до 324 кредитов")],
+)
+def test_the_hint_about_more_names_only_a_large_cost(api, count, args, cost):
     products = [product(number) for number in range(10001, 10001 + count)]
-    api.will_answer(listing(*products, reason="limit_reached", cursor="next"))
-    result = run("термокружка", "--limit", str(count), "-o", "ozon.xlsx")
+    found = listing(*products, reason="limit_reached", cursor="next")
+    api.will_answer(found, cards(*[one | {"price": 1100} for one in products]))
+    result = run("термокружка", "--limit", str(count), "-o", "ozon.xlsx", *args)
     assert result.exit_code == 0, result.output
     text = " ".join(result.output.split())
     assert f"Больше: --limit {count * 5}{cost}" in text
-    assert ("кредит" in text) == bool(cost)
+    assert ("кредит" in text) == bool(cost or args)

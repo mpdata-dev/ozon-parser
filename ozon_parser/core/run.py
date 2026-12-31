@@ -144,7 +144,10 @@ def run(marketplace: Marketplace, command: Command, collect: Collect) -> None:
         typer.echo(f"{marketplace.title}: {textwrap.shorten(target.title, 90, placeholder='…')}")
         if target.ignored:
             say(f"Фильтры из ссылки не применены: {', '.join(target.ignored)}")
-        is_large = _agree_on_cost(marketplace, target, limit, command)
+        most = marketplace.most_credits(target, limit, full=command.full)
+        is_large = most > CREDITS_TO_ASK and has_key()
+        if is_large:
+            _agree_on_cost(most, command)
     except UsageError as error:
         _fail(str(error), _WRONG_COMMAND)
 
@@ -182,29 +185,22 @@ def _find_place(
     return lesser
 
 
-def _agree_on_cost(
-    marketplace: Marketplace, target: Target, limit: int | None, command: Command
-) -> bool:
-    """Asks about a run that can cost much; a small one passes without a word. Returns whether the
-    run is a large one.
+def _agree_on_cost(most: int, command: Command) -> None:
+    """Names the most that a large run can cost and asks about it.
 
     Raises:
         UsageError: Nobody agreed.
     """
-    most = marketplace.most_credits(target, limit, full=command.full)
-    if most <= CREDITS_TO_ASK or not has_key():
-        return False
     cost = plural(most, "кредита", "кредитов", "кредитов")
     say(f"Расход: до {cost}")
     if command.yes:
-        return True
+        return
     if not _is_person_here():
         raise UsageError(f"Чтобы согласиться на расход до {cost}, добавьте --yes")
     if input("  Продолжить? [д/Н] ").strip().lower() not in {"д", "да", "y", "yes"}:
         raise UsageError(
             "Ничего не потрачено. Чтобы собрать меньше, добавьте, например, --limit 30"
         )
-    return True
 
 
 def _is_person_here() -> bool:
@@ -305,7 +301,7 @@ def _save(
         typer.secho(f"Готово: {result}", fg="green")
     tell(
         collection,
-        list_line(marketplace, target, collection),
+        list_line(marketplace, target, collection, full=full),
         price_note,
         comparison,
         previous,

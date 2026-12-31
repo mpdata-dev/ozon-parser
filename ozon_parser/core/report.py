@@ -72,19 +72,21 @@ def about_sheet(
     return sheet_of(ABOUT, _ABOUT_COLUMNS, [one for one in facts if one[1] is not None])
 
 
-def list_line(marketplace: Marketplace, target: Target, collection: Collection) -> str | None:
+def list_line(
+    marketplace: Marketplace, target: Target, collection: Collection, *, full: bool
+) -> str | None:
     """Whether the table is the whole list; ``None``: there is nothing to add to the problems."""
     if target.product_ids or collection.problems:
         return None
     if collection.is_whole:
         return "Это весь магазин" if target.search.keys() == {"seller_ids"} else "Это весь список"
     count = len(collection.products)
-    most = marketplace.list_credits(count * 5)
-    cost = ""
-    if most > CREDITS_TO_ASK:
-        cost = f", до {plural(most, 'кредита', 'кредитов', 'кредитов')}"
+    next_limit = count * 5
+    most = marketplace.most_credits(target, next_limit, full=full)
+    credits = plural(most, "кредита", "кредитов", "кредитов")
+    cost = f", до {credits}" if most > CREDITS_TO_ASK else ""
     read = f"первые {count}" if count > 1 else "первый товар"
-    return f"Это {read}, дальше есть ещё. Больше: --limit {count * 5}{cost}"
+    return f"Это {read}, дальше есть ещё. Больше: --limit {next_limit}{cost}"
 
 
 def tell(
