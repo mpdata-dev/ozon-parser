@@ -9,7 +9,17 @@ import typer
 
 from .changes import Comparison
 from .collect import Collection
-from .market import Column, Depth, Kind, Marketplace, Sheet, Target, plural, sheet_of
+from .market import (
+    CREDITS_TO_ASK,
+    Column,
+    Depth,
+    Kind,
+    Marketplace,
+    Sheet,
+    Target,
+    plural,
+    sheet_of,
+)
 from .names import (
     ABOUT,
     ABOUT_DEPTH,
@@ -69,9 +79,12 @@ def list_line(marketplace: Marketplace, target: Target, collection: Collection) 
     if collection.is_whole:
         return "Это весь магазин" if target.search.keys() == {"seller_ids"} else "Это весь список"
     count = len(collection.products)
-    credits = plural(marketplace.list_credits(count * 5), "кредита", "кредитов", "кредитов")
+    most = marketplace.list_credits(count * 5)
+    cost = ""
+    if most > CREDITS_TO_ASK:
+        cost = f", до {plural(most, 'кредита', 'кредитов', 'кредитов')}"
     read = f"первые {count}" if count > 1 else "первый товар"
-    return f"Это {read}, дальше есть ещё. Больше: --limit {count * 5}, до {credits}"
+    return f"Это {read}, дальше есть ещё. Больше: --limit {count * 5}{cost}"
 
 
 def tell(
@@ -82,6 +95,7 @@ def tell(
     previous: PreviousRun | None,
     *,
     can_compare_next: bool,
+    show_spent: bool,
 ) -> None:
     """The lines under the headline."""
     lines = [list_text, price_note]
@@ -94,7 +108,7 @@ def tell(
             f"Изменения с {since}. Подробно на листе «{CHANGES}»" if is_changed else f"С {since}"
         )
     lines += collection.notes
-    if collection.credits_charged:
+    if show_spent and collection.credits_charged:
         spent = plural(collection.credits_charged, "кредит", "кредита", "кредитов")
         left = "" if collection.credits_left is None else f", осталось {collection.credits_left}"
         lines.append(f"Потрачено: {spent}{left}")
