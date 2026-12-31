@@ -184,10 +184,9 @@ def test_full_names_the_cost_first_and_adds_the_price_for_everyone(api):
         listing(product(11111, 1000), product(22222, 500)), cards(card, missing=["22222"])
     )
     result = run("термокружка", "--limit", "2", "--full", "-o", "ozon.xlsx")
-    assert result.output.index("до 7 кредитов") < result.output.index("Собрано")
     assert result.exit_code == 1
     assert "Остались без цены для всех: 22222" in result.output
-    assert "Потрачено: 3 кредита, осталось 900" in result.output
+    assert "кредит" not in result.output, "a small run says nothing of its cost"
     first, second = rows("ozon.xlsx")
     assert (first["Цена для всех, ₽"], first["Цена по карте, ₽"]) == (1100, 990)
     assert (first["Название"], first["Продавец"]) == ("Термокружка 11111", "Лавка")
@@ -444,7 +443,9 @@ def test_a_large_cost_needs_consent(api, monkeypatch, args, is_person, reply, co
     api.will_answer(listing(product(11111)), cards(card))
     result = CliRunner().invoke(app, ["термокружка", "-o", "ozon.xlsx", *args], input=reply + "\n")
     assert result.exit_code == code, result.output
-    assert ("до 217 кредитов" in result.output) == ("--full" in args)
+    is_large = "--full" in args
+    assert ("до 217 кредитов" in result.output) == is_large
+    assert ("Потрачено: " in result.output) == (is_large and code == 0)
     assert bool(api.asked) == (code == 0), "nothing is spent without consent"
 
 
@@ -590,3 +591,18 @@ def test_photos_of_a_hundred_products_take_little_room(api, photo_host):
     run("термокружка", "-o", "ozon.xlsx")
     assert len(pictures("ozon.xlsx")) == 100
     assert os.path.getsize("ozon.xlsx") < 1_500_000
+
+
+@pytest.mark.parametrize(
+    "count, args, cost",
+    [(1, [], ""), (150, [], ", до 112 кредитов"), (30, ["--full"], ", до 324 кредитов")],
+)
+def test_the_hint_about_more_names_only_a_large_cost(api, count, args, cost):
+    products = [product(number) for number in range(10001, 10001 + count)]
+    found = listing(*products, reason="limit_reached", cursor="next")
+    api.will_answer(found, cards(*[one | {"price": 1100} for one in products]))
+    result = run("термокружка", "--limit", str(count), "-o", "ozon.xlsx", *args)
+    assert result.exit_code == 0, result.output
+    text = " ".join(result.output.split())
+    assert f"Больше: --limit {count * 5}{cost}" in text
+    assert ("кредит" in text) == bool(cost or args)
