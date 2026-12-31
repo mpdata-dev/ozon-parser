@@ -606,3 +606,17 @@ def test_the_hint_about_more_names_only_a_large_cost(api, count, args, cost):
     text = " ".join(result.output.split())
     assert f"Больше: --limit {count * 5}{cost}" in text
     assert ("кредит" in text) == bool(cost or args)
+
+
+@pytest.mark.parametrize(
+    "answer, spent",
+    [
+        (listing(), "1 кредит, осталось 900"),
+        (problem(402, "insufficient_credits", credits_required=1), "0 кредитов"),
+    ],
+)
+def test_a_large_run_without_products_still_says_what_it_cost(api, answer, spent):
+    api.will_answer(answer)
+    result = run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
+    assert result.exit_code == 1, result.output
+    assert f"Потрачено: {spent}" in result.output
