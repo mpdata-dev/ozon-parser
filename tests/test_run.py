@@ -151,9 +151,8 @@ def test_without_a_key_it_says_where_to_get_one(api, monkeypatch):
     api.will_answer(problem(401, "unauthorized"))
     result = run("термокружка")
     assert result.exit_code == 1
-    assert result.output.index("1 000 кредитов") < result.output.index(
-        "https://app.mpdata.dev/keys"
-    )
+    assert "Данные даёт MPData. Есть бесплатный тариф, без карты." in result.output
+    assert "https://app.mpdata.dev/keys" in result.output
 
 
 def test_a_run_that_stopped_halfway_keeps_the_whole_file(api):
@@ -185,10 +184,10 @@ def test_full_names_the_cost_first_and_adds_the_price_for_everyone(api):
         listing(product(11111, 1000), product(22222, 500)), cards(card, missing=["22222"])
     )
     result = run("термокружка", "--limit", "2", "--full", "-o", "ozon.xlsx")
-    assert result.output.index("до 9 кредитов") < result.output.index("Собрано")
+    assert result.output.index("до 7 кредитов") < result.output.index("Собрано")
     assert result.exit_code == 1
     assert "Остались без цены для всех: 22222" in result.output
-    assert "Потрачено: 4 кредита, осталось 900" in result.output
+    assert "Потрачено: 3 кредита, осталось 900" in result.output
     first, second = rows("ozon.xlsx")
     assert (first["Цена для всех, ₽"], first["Цена по карте, ₽"]) == (1100, 990)
     assert (first["Название"], first["Продавец"]) == ("Термокружка 11111", "Лавка")
@@ -213,8 +212,8 @@ def test_an_answer_that_was_paid_for_and_lost(api):
     api.will_answer(listing(*[product(one) for one in numbers]), damaged)
     result = run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
     assert result.exit_code == 1
-    assert "не удалось прочитать, но списано 3 кредита" in result.output
-    assert "Потрачено: 4 кредита" in result.output
+    assert "не удалось прочитать, но списано 2 кредита" in result.output
+    assert "Потрачено: 3 кредита" in result.output
     assert len(api.asked) == 2, "the next cards could be paid for and lost too"
     assert len(rows("ozon-неполный.xlsx")) == 10
 
@@ -445,7 +444,7 @@ def test_a_large_cost_needs_consent(api, monkeypatch, args, is_person, reply, co
     api.will_answer(listing(product(11111)), cards(card))
     result = CliRunner().invoke(app, ["термокружка", "-o", "ozon.xlsx", *args], input=reply + "\n")
     assert result.exit_code == code, result.output
-    assert ("до 317 кредитов" in result.output) == ("--full" in args)
+    assert ("до 217 кредитов" in result.output) == ("--full" in args)
     assert bool(api.asked) == (code == 0), "nothing is spent without consent"
 
 
