@@ -97,7 +97,7 @@ Ozon: поиск «термокружка»
   <img src="docs/shagi-light.png" width="100%" alt="Первая таблица за три шага: поставьте uv, сохраните ключ, соберите таблицу">
 </picture></p>
 
-Для второго шага нужен ключ. Данные даёт MPData. Есть бесплатный тариф, без карты: [создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=ozon-parser).
+Для второго шага нужен ключ. Данные даёт MPData. Есть бесплатный тариф, без карты: [создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ozon-parser).
 
 ### Windows
 
