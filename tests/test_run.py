@@ -620,3 +620,11 @@ def test_a_large_run_without_products_still_says_what_it_cost(api, answer, spent
     result = run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
     assert result.exit_code == 1, result.output
     assert f"Потрачено: {spent}" in result.output
+
+
+def test_peek_reads_only_the_first_of_the_products(api):
+    api.will_answer(cards(product(10001) | {"price": 1100}))
+    result = run(*[str(number) for number in range(10001, 10102)], "--peek")
+    assert result.exit_code == 0, result.output
+    [(path, params)] = api.asked
+    assert "10001" in f"{path} {params}" and "10002" not in f"{path} {params}"
