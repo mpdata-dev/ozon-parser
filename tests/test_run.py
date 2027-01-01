@@ -125,7 +125,10 @@ def test_products_below_the_shorter_list_are_not_new_or_gone(api):
         (listing(), "Ничего не нашлось"),
         (listing(reason="failed"), "не отдал ни одного товара"),
         (problem(401, "unauthorized"), "Ключ не подошёл"),
-        (problem(402, "insufficient_credits", credits_required=1), "Не хватило кредитов"),
+        (
+            problem(402, "insufficient_credits", credits_required=1),
+            "Кредиты закончились. Докупить: https://app.mpdata.dev/billing?",
+        ),
         (problem(429, "rate_limited", retry_after_seconds=300), "Подождите 300 с"),
         (problem(500, "internal_error"), "сейчас не отвечает"),
     ],
@@ -168,12 +171,12 @@ def test_a_run_that_stopped_halfway_keeps_the_whole_file(api):
     assert result.exit_code == 1
     assert "Собрано не всё: 1 товар" in result.output
     assert str(Path("ozon-неполный.xlsx").resolve()) in result.output
-    assert result.output.index("Не хватило кредитов") < result.output.index("«Цена по карте»")
+    assert result.output.index("Кредиты закончились") < result.output.index("«Цена по карте»")
     assert Path("ozon.xlsx").read_bytes() == whole
     assert [one["Артикул"] for one in rows("ozon-неполный.xlsx")] == [11111]
 
 
-def test_full_names_the_cost_first_and_adds_the_price_for_everyone(api):
+def test_full_adds_the_price_for_everyone(api):
     card = {
         "id": "11111",
         "price": 1100,
@@ -186,7 +189,6 @@ def test_full_names_the_cost_first_and_adds_the_price_for_everyone(api):
     result = run("термокружка", "--limit", "2", "--full", "-o", "ozon.xlsx")
     assert result.exit_code == 1
     assert "Остались без цены для всех: 22222" in result.output
-    assert "кредит" not in result.output, "a small run says nothing of its cost"
     first, second = rows("ozon.xlsx")
     assert (first["Цена для всех, ₽"], first["Цена по карте, ₽"]) == (1100, 990)
     assert (first["Название"], first["Продавец"]) == ("Термокружка 11111", "Лавка")
@@ -198,21 +200,20 @@ def test_a_card_that_could_not_be_read_is_a_failure(api):
         listing(product(11111), product(22222)),
         cards(product(11111), missing=["22222"], code="internal_error"),
     )
-    result = run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
+    result = run("термокружка", "--full", "-o", "ozon.xlsx")
     assert result.exit_code == 1
     assert "22222. Ozon не ответил" in result.output
     assert len(rows("ozon-неполный.xlsx")) == 2
 
 
-def test_an_answer_that_was_paid_for_and_lost(api):
+def test_an_unreadable_answer_stops_the_cards(api):
     damaged = cards(product(11111))
     del damaged["not_read"]
     numbers = range(11111, 11121)
     api.will_answer(listing(*[product(one) for one in numbers]), damaged)
-    result = run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
+    result = run("термокружка", "--full", "-o", "ozon.xlsx")
     assert result.exit_code == 1
-    assert "не удалось прочитать, но списано 2 кредита" in result.output
-    assert "Потрачено: 3 кредита" in result.output
+    assert "не удалось прочитать. Повторите команду" in result.output
     assert len(api.asked) == 2, "the next cards could be paid for and lost too"
     assert len(rows("ozon-неполный.xlsx")) == 10
 
@@ -303,7 +304,7 @@ def full_card(number, price, special):
 
 def full_run(api, *products):
     api.will_answer(listing(*[product(one["id"]) for one in products]), cards(*products))
-    return run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
+    return run("термокружка", "--full", "-o", "ozon.xlsx")
 
 
 def test_each_kind_of_price_is_compared_with_itself(api):
@@ -426,27 +427,18 @@ def test_a_second_failure_keeps_the_first_file(api):
     assert len(rows("ozon-неполный-2.xlsx")) == 1
 
 
-@pytest.mark.parametrize(
-    ("args", "is_person", "reply", "code"),
-    [
-        (["--full"], True, "нет", 2),
-        (["--full"], True, "", 2),
-        (["--full"], True, "да", 0),
-        (["--full"], False, "да", 2),
-        (["--full", "--yes"], False, "", 0),
-        (["--limit", "600"], False, "", 0),
-    ],
-)
-def test_a_large_cost_needs_consent(api, monkeypatch, args, is_person, reply, code):
-    monkeypatch.setattr(run_module, "_is_person_here", lambda: is_person)
-    card = full_card(11111, 1100, 990)
-    api.will_answer(listing(product(11111)), cards(card))
-    result = CliRunner().invoke(app, ["термокружка", "-o", "ozon.xlsx", *args], input=reply + "\n")
-    assert result.exit_code == code, result.output
-    is_large = "--full" in args
-    assert ("до 217 кредитов" in result.output) == is_large
-    assert ("Потрачено: " in result.output) == (is_large and code == 0)
-    assert bool(api.asked) == (code == 0), "nothing is spent without consent"
+@pytest.mark.parametrize("old_option", [[], ["--yes"], ["-y"]])
+def test_a_large_run_starts_at_once(api, old_option):
+    numbers = range(10_000, 11_000)
+    half = {"reason": "not_loaded", "cursor": "next", "charged": 72}
+    api.will_answer(
+        listing(*[product(one) for one in numbers[:500]], **half),
+        listing(*[product(one) for one in numbers[500:]], charged=72),
+    )
+    result = run("термокружка", "--limit", "5000", "-o", "ozon.xlsx", *old_option)
+    assert result.exit_code == 0, result.output
+    assert "кредит" not in result.output and "?" not in result.output
+    assert len(rows("ozon.xlsx")) == 1000
 
 
 def _edit(change):
@@ -502,6 +494,7 @@ def test_the_key_is_kept_for_the_next_day(monkeypatch, system, shell, command):
 
 def test_help_has_no_english_words():
     text = CliRunner().invoke(app, ["--help"], prog_name="ozon-parser").output
+    assert "--full" in text and "--yes" not in text
     text = re.sub(r"https?://\S+|echo .*|setx .*|--?[a-zA-Z]+|\S+\.xlsx|ozon-parser", " ", text)
     assert set(re.findall(r"[A-Za-z]\w+", text)) == {"Ozon", "Excel", "MPData"}
     assert "ЧТО" in text and "ФАЙЛ" in text and "ЧИСЛО" in text
@@ -593,33 +586,12 @@ def test_photos_of_a_hundred_products_take_little_room(api, photo_host):
     assert os.path.getsize("ozon.xlsx") < 1_500_000
 
 
-@pytest.mark.parametrize(
-    "count, args, cost",
-    [(1, [], ""), (150, [], ", до 112 кредитов"), (30, ["--full"], ", до 324 кредитов")],
-)
-def test_the_hint_about_more_names_only_a_large_cost(api, count, args, cost):
-    products = [product(number) for number in range(10001, 10001 + count)]
-    found = listing(*products, reason="limit_reached", cursor="next")
-    api.will_answer(found, cards(*[one | {"price": 1100} for one in products]))
-    result = run("термокружка", "--limit", str(count), "-o", "ozon.xlsx", *args)
+def test_the_hint_about_more_names_the_next_limit(api):
+    products = [product(number) for number in range(10001, 10151)]
+    api.will_answer(listing(*products, reason="not_loaded", cursor="next"))
+    result = run("термокружка", "--limit", "150", "-o", "ozon.xlsx")
     assert result.exit_code == 0, result.output
-    text = " ".join(result.output.split())
-    assert f"Больше: --limit {count * 5}{cost}" in text
-    assert ("кредит" in text) == bool(cost or args)
-
-
-@pytest.mark.parametrize(
-    "answer, spent",
-    [
-        (listing(), "1 кредит, осталось 900"),
-        (problem(402, "insufficient_credits", credits_required=1), "0 кредитов"),
-    ],
-)
-def test_a_large_run_without_products_still_says_what_it_cost(api, answer, spent):
-    api.will_answer(answer)
-    result = run("термокружка", "--full", "--yes", "-o", "ozon.xlsx")
-    assert result.exit_code == 1, result.output
-    assert f"Потрачено: {spent}" in result.output
+    assert "дальше есть ещё. Больше: --limit 750\n" in result.output
 
 
 def test_peek_reads_only_the_first_of_the_products(api):
