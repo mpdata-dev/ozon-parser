@@ -72,18 +72,14 @@ def main(
         bool,
         typer.Option(
             "--full",
-            help="Открыть карточку каждого товара: цена для всех, бренд, продавец. "
-            "2 кредита за товар.",
+            help="Открыть карточку каждого товара: цена для всех, бренд, продавец.",
         ),
     ] = False,
     peek: Annotated[
         bool,
         typer.Option("--peek", help="Показать один товар на экране и ничего не записывать."),
     ] = False,
-    yes: Annotated[
-        bool,
-        typer.Option("--yes", "-y", help="Не спрашивать согласия на расход больше 100 кредитов."),
-    ] = False,
+    _yes: Annotated[bool, typer.Option("--yes", "-y", hidden=True)] = False,
     _version: Annotated[
         bool,
         typer.Option(
@@ -92,7 +88,7 @@ def main(
     ] = False,
 ) -> None:
     """Товары Ozon в Excel: цены, остатки, рейтинг и ссылки."""
-    run(_OZON, Command(what, output, limit, peek, yes, full), collect)
+    run(_OZON, Command(what, output, limit, peek, full), collect)
 
 
 def cli() -> NoReturn:
