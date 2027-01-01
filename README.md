@@ -223,7 +223,7 @@ uvx ozon-parser@latest --version
 |---|---|
 | «Чтобы их получить, нужен ключ» | Сохраните ключ, как в шаге 2, и откройте новое окно |
 | «Ключ не подошёл» | Скопируйте его целиком или создайте новый |
-| «Кредиты закончились» | [Докупите кредиты](https://app.mpdata.dev/billing?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ozon-parser) |
+| «Не хватает кредитов» | [Докупите кредиты](https://app.mpdata.dev/billing?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ozon-parser) |
 | «Собрано не всё» | Причина написана ниже на экране. Прочитанное сохранено, повторите команду |
 | «Не загрузились фото» | Цены и остатки на месте. За фото повторите команду позже |
 | «Слишком много запросов» | Подождите, сколько написано |

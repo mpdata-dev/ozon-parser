@@ -126,8 +126,8 @@ def test_products_below_the_shorter_list_are_not_new_or_gone(api):
         (listing(reason="failed"), "не отдал ни одного товара"),
         (problem(401, "unauthorized"), "Ключ не подошёл"),
         (
-            problem(402, "insufficient_credits", credits_required=1),
-            "Кредиты закончились. Докупить: https://app.mpdata.dev/billing?",
+            problem(402, "insufficient_credits"),
+            "Не хватает кредитов. Докупить: https://app.mpdata.dev/billing?",
         ),
         (problem(429, "rate_limited", retry_after_seconds=300), "Подождите 300 с"),
         (problem(500, "internal_error"), "сейчас не отвечает"),
@@ -165,13 +165,13 @@ def test_a_run_that_stopped_halfway_keeps_the_whole_file(api):
 
     api.will_answer(
         listing(product(11111, 800), reason="not_loaded", cursor="next"),
-        problem(402, "insufficient_credits", credits_required=1),
+        problem(402, "insufficient_credits"),
     )
     result = run("термокружка", "-o", "ozon.xlsx")
     assert result.exit_code == 1
     assert "Собрано не всё: 1 товар" in result.output
     assert str(Path("ozon-неполный.xlsx").resolve()) in result.output
-    assert result.output.index("Кредиты закончились") < result.output.index("«Цена по карте»")
+    assert result.output.index("Не хватает кредитов") < result.output.index("«Цена по карте»")
     assert Path("ozon.xlsx").read_bytes() == whole
     assert [one["Артикул"] for one in rows("ozon-неполный.xlsx")] == [11111]
 
@@ -428,14 +428,15 @@ def test_a_second_failure_keeps_the_first_file(api):
 
 
 @pytest.mark.parametrize("old_option", [[], ["--yes"], ["-y"]])
-def test_a_large_run_starts_at_once(api, old_option):
+def test_a_large_run_starts_at_once_and_goes_to_the_end(api, old_option):
     numbers = range(10_000, 11_000)
-    half = {"reason": "not_loaded", "cursor": "next", "charged": 72}
+    more = {"reason": "not_loaded", "cursor": "next"}
+    # Short pages: the list costs more than a thousand products usually do
     api.will_answer(
-        listing(*[product(one) for one in numbers[:500]], **half),
-        listing(*[product(one) for one in numbers[500:]], charged=72),
+        listing(*[product(one) for one in numbers[:500]], charged=100, **more),
+        listing(*[product(one) for one in numbers[500:]], charged=100),
     )
-    result = run("термокружка", "--limit", "5000", "-o", "ozon.xlsx", *old_option)
+    result = run("термокружка", "--limit", "1000", "-o", "ozon.xlsx", *old_option)
     assert result.exit_code == 0, result.output
     assert "кредит" not in result.output and "?" not in result.output
     assert len(rows("ozon.xlsx")) == 1000
