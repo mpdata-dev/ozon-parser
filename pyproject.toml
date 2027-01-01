@@ -1,6 +1,6 @@
 [project]
 name = "ozon-parser"
-version = "0.1.5"
+version = "0.1.6"
 description = "Парсер Ozon в Excel: товары, цены, остатки и рейтинг по запросу, категории или продавцу. Без браузера и прокси"
 dynamic = ["readme"]
 license = "MIT"
